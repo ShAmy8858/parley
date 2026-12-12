@@ -1,0 +1,89 @@
+{
+  "max_score": 100,
+  "tiers": {
+    "hot_from": 70,
+    "warm_from": 40
+  },
+  "groups": [
+    {
+      "name": "Monthly bill",
+      "rules": [
+        {
+          "rule": "Bill PKR 40,000 or more",
+          "points": 35
+        },
+        {
+          "rule": "Bill PKR 25,000 to 39,999",
+          "points": 27
+        },
+        {
+          "rule": "Bill PKR 15,000 to 24,999",
+          "points": 18
+        },
+        {
+          "rule": "Bill PKR 8,000 to 14,999",
+          "points": 9
+        },
+        {
+          "rule": "Bill under PKR 8,000",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "name": "Roof",
+      "rules": [
+        {
+          "rule": "Owns the roof",
+          "points": 20
+        },
+        {
+          "rule": "Shared roof",
+          "points": 8
+        },
+        {
+          "rule": "Rented building",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "name": "Timeline",
+      "rules": [
+        {
+          "rule": "Wants it within a month",
+          "points": 25
+        },
+        {
+          "rule": "Wants it in 1 to 3 months",
+          "points": 18
+        },
+        {
+          "rule": "Wants it in 3 to 6 months",
+          "points": 9
+        },
+        {
+          "rule": "Later, or exploring",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "name": "Reachability",
+      "rules": [
+        {
+          "rule": "In the service area",
+          "points": 10
+        },
+        {
+          "rule": "Gave a phone number",
+          "points": 10
+        }
+      ]
+    }
+  ],
+  "caps": [
+    "Outside the service area: capped at cold",
+    "No phone number: capped at warm"
+  ]
+}
