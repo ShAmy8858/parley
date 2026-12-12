@@ -1,0 +1,40 @@
+{"id": "bill-hazar", "message": "bijli ka bill 45 hazar ata hai", "awaiting": null, "expect": {"monthly_bill_pkr": 45000}}
+{"id": "bill-k-taqreeban", "message": "hamara bill taqreeban 30k aata hai garmiyon mein", "awaiting": null, "expect": {"monthly_bill_pkr": 30000}}
+{"id": "bill-commas-past-month", "message": "pichle mahine 18,500 ka bill aya", "awaiting": null, "expect": {"monthly_bill_pkr": 18500}}
+{"id": "bill-derh-lakh", "message": "bill derh lakh tak chala jata hai", "awaiting": null, "expect": {"monthly_bill_pkr": 150000}}
+{"id": "bill-sawa-lakh", "message": "sawa lakh ke qareeb", "awaiting": "monthly_bill_pkr", "expect": {"monthly_bill_pkr": 125000}}
+{"id": "bill-pachas-words", "message": "pachas hazar", "awaiting": "monthly_bill_pkr", "expect": {"monthly_bill_pkr": 50000}}
+{"id": "bill-bees-zyada", "message": "bees hazar se zyada", "awaiting": "monthly_bill_pkr", "expect": {"monthly_bill_pkr": 20000}}
+{"id": "bill-bare-number", "message": "12000", "awaiting": "monthly_bill_pkr", "expect": {"monthly_bill_pkr": 12000}}
+{"id": "bill-tees-rupay", "message": "tees hazar rupay", "awaiting": "monthly_bill_pkr", "expect": {"monthly_bill_pkr": 30000}}
+{"id": "bill-not-timeline", "message": "is mahine ka bill 22 hazar aya hai", "awaiting": null, "expect": {"monthly_bill_pkr": 22000}}
+{"id": "roof-apni", "message": "apni chhat hai", "awaiting": "roof_ownership", "expect": {"roof_ownership": "own"}}
+{"id": "roof-kiraye", "message": "hum kiraye par rehte hain", "awaiting": "roof_ownership", "expect": {"roof_ownership": "rented"}}
+{"id": "roof-mushtarka", "message": "chhat mushtarka hai, upar wali manzil walay bhi use karte hain", "awaiting": "roof_ownership", "expect": {"roof_ownership": "shared"}}
+{"id": "roof-makan-apna", "message": "makan apna hai, 10 marla", "awaiting": null, "expect": {"roof_ownership": "own", "property_type": "house"}}
+{"id": "property-dukaan", "message": "dukaan ke liye chahiye", "awaiting": "property_type", "expect": {"property_type": "shop"}}
+{"id": "property-factory-city", "message": "factory hai hamari Taxila mein", "awaiting": null, "expect": {"property_type": "factory", "city": "Taxila"}}
+{"id": "property-office", "message": "office ke liye", "awaiting": "property_type", "expect": {"property_type": "office"}}
+{"id": "property-ghar", "message": "ghar ke liye", "awaiting": "property_type", "expect": {"property_type": "house"}}
+{"id": "city-pindi", "message": "Pindi", "awaiting": "city", "expect": {"city": "Rawalpindi"}}
+{"id": "city-isloo", "message": "main Isloo se hoon", "awaiting": "city", "expect": {"city": "Islamabad"}}
+{"id": "city-outside", "message": "Lahore mein rehta hoon", "awaiting": "city", "expect": {"city": "Lahore"}}
+{"id": "city-wah", "message": "Wah Cantt", "awaiting": "city", "expect": {"city": "Wah Cantt"}}
+{"id": "timeline-foran", "message": "foran lagwana hai", "awaiting": "timeline", "expect": {"timeline": "within_1_month"}}
+{"id": "timeline-is-mahine", "message": "is mahine", "awaiting": "timeline", "expect": {"timeline": "within_1_month"}}
+{"id": "timeline-do-teen", "message": "do teen mahine tak", "awaiting": "timeline", "expect": {"timeline": "1_3_months"}}
+{"id": "timeline-chhe", "message": "chhe mahine mein", "awaiting": "timeline", "expect": {"timeline": "3_6_months"}}
+{"id": "timeline-agle-saal", "message": "agle saal soch rahe hain", "awaiting": "timeline", "expect": {"timeline": "later"}}
+{"id": "timeline-maloomat", "message": "abhi sirf maloomat le raha hoon", "awaiting": "timeline", "expect": {"timeline": "later"}}
+{"id": "name-mera-naam", "message": "mera naam Ayesha Khan hai", "awaiting": "name", "expect": {"name": "Ayesha Khan"}}
+{"id": "name-bare", "message": "Bilal", "awaiting": "name", "expect": {"name": "Bilal"}}
+{"id": "name-bol-raha", "message": "main Usman bol raha hoon", "awaiting": "name", "expect": {"name": "Usman"}}
+{"id": "phone-dash", "message": "0300-1234567", "awaiting": "phone", "expect": {"phone": "+923001234567"}}
+{"id": "phone-sentence", "message": "mera number 0321 7654321 hai", "awaiting": "phone", "expect": {"phone": "+923217654321"}}
+{"id": "phone-plus92", "message": "+92 345 1112223", "awaiting": "phone", "expect": {"phone": "+923451112223"}}
+{"id": "phone-whatsapp", "message": "03111234567 pe whatsapp kar dein", "awaiting": "phone", "expect": {"phone": "+923111234567"}}
+{"id": "multi-pindi-ghar", "message": "Assalam o alaikum, Rawalpindi mein ghar hai apna, bill 35 hazar aata hai", "awaiting": null, "expect": {"city": "Rawalpindi", "property_type": "house", "roof_ownership": "own", "monthly_bill_pkr": 35000}}
+{"id": "multi-dukaan-kiraye", "message": "dukaan kiraye ki hai Gujar Khan mein, bill 60k", "awaiting": null, "expect": {"property_type": "shop", "roof_ownership": "rented", "city": "Gujar Khan", "monthly_bill_pkr": 60000}}
+{"id": "mixed-english", "message": "My bill is around 28k and the roof is mine", "awaiting": null, "expect": {"monthly_bill_pkr": 28000, "roof_ownership": "own"}}
+{"id": "question-only", "message": "solar kitne ka padega?", "awaiting": "monthly_bill_pkr", "expect": {}, "intent": "ask_question"}
+{"id": "human-only", "message": "kisi insaan se baat karwa dein", "awaiting": "roof_ownership", "expect": {}, "intent": "request_human"}

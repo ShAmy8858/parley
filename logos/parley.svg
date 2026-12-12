@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Parley">
+  <defs>
+    <clipPath id="parley-left">
+      <rect x="6" y="6" width="34" height="34" rx="8"/>
+    </clipPath>
+  </defs>
+  <rect x="6" y="6" width="34" height="34" rx="8" fill="#1B1B18"/>
+  <rect x="24" y="24" width="34" height="34" rx="8" fill="#E4572E" clip-path="url(#parley-left)"/>
+  <rect x="24" y="24" width="34" height="34" rx="8" fill="none" stroke="#1B1B18" stroke-width="4"/>
+</svg>

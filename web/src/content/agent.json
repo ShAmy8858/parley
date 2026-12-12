@@ -1,0 +1,55 @@
+{
+  "greeting": "Salaam. I'm the intake assistant for Roshni Solar, and you can write in English or Roman Urdu. What is your monthly electricity bill, roughly?",
+  "fields": [
+    {
+      "name": "monthly_bill_pkr",
+      "label": "Monthly bill"
+    },
+    {
+      "name": "roof_ownership",
+      "label": "Roof"
+    },
+    {
+      "name": "property_type",
+      "label": "Property"
+    },
+    {
+      "name": "city",
+      "label": "City"
+    },
+    {
+      "name": "timeline",
+      "label": "Timeline"
+    },
+    {
+      "name": "name",
+      "label": "Name"
+    },
+    {
+      "name": "phone",
+      "label": "Phone"
+    }
+  ],
+  "service_area": [
+    "Islamabad",
+    "Rawalpindi",
+    "Wah Cantt",
+    "Taxila",
+    "Gujar Khan",
+    "Murree"
+  ],
+  "estimate": {
+    "tariff_pkr_per_kwh": {
+      "house": 55,
+      "shop": 65,
+      "office": 65,
+      "factory": 60,
+      "other": 60
+    },
+    "yield_kwh_per_kw_per_day": 4.0,
+    "cost_pkr_per_kw": 140000,
+    "saving_ratio": 0.8,
+    "min_system_kw": 3,
+    "max_system_kw": 100
+  }
+}
