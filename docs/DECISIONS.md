@@ -4,7 +4,7 @@ Each entry says what was decided, what was rejected and what it costs. The first
 
 ## 1. CRM writes go through an outbox table, not the request
 
-**Decided.** Confirming a lead writes the lead and an `outbox` row in one database transaction. A worker inside the API process claims due rows with `FOR UPDATE SKIP LOCKED` and a 60-second lease, writes the HubSpot contact, deal and note, and saves each step's id on the row. Failures back off (about 10 s, 40 s, 160 s, 640 s, with 20% jitter, capped at six hours) up to five attempts, then the row is dead-lettered and the owner is alerted. A GitHub Actions cron calls `/admin/outbox/drain` every 15 minutes because the free Render instance sleeps.
+**Decided.** Confirming a lead writes the lead and an `outbox` row in one database transaction. A worker inside the API process claims due rows with `FOR UPDATE SKIP LOCKED` and a 60-second lease, writes the HubSpot contact, deal and note, and saves each step's id on the row. Failures back off (about 10 s, 40 s, 160 s, 640 s, with 20% jitter, capped at six hours) up to five attempts, then the row is dead-lettered and the owner is alerted. A GitHub Actions cron calls `/admin/outbox/drain` every 15 minutes, because on Vercel there is no background worker (decision 24).
 
 **Rejected.** Calling HubSpot inside `POST /chat`. The reply would wait on HubSpot, and a HubSpot outage would lose the lead or fail the visitor's message.
 
@@ -70,9 +70,9 @@ Each entry says what was decided, what was rejected and what it costs. The first
 
 **Decided.** `TRUSTED_PROXY_HOPS` (default 0) says how many proxies append to `X-Forwarded-For`. The address is read that many entries from the right, so whatever a client writes on the left is never used. `GET /admin/client-ip` shows the chain the API sees, so the value can be set after a deploy.
 
-**Rejected.** Taking the leftmost entry, which a client controls: rotating it would dodge the per-IP limit and drain the free model quota. Render does not document how it sets the header, so the code does not assume it.
+**Rejected.** Taking the leftmost entry, which a client controls: rotating it would dodge the per-IP limit and drain the free model quota. Hosts differ in how they set the header (Render appends to it, Vercel replaces it), so the code does not assume either.
 
-**Cost.** With the default of 0 on Render, every visitor shares the proxy's address and one rate-limit bucket until the value is set.
+**Cost.** With the default of 0, every visitor shares the proxy's address and one rate-limit bucket until the value is set.
 
 ## 11. Next.js 15 and ESLint 9
 
@@ -128,9 +128,9 @@ Each entry says what was decided, what was rejected and what it costs. The first
 
 **Rejected.** A full sign-in system for one owner, which would add a user table, sessions and a password reset flow to protect a demo.
 
-## 21. Migrations run when the container starts
+## 21. Migrations run with the deploy
 
-**Decided.** The image runs `alembic upgrade head` before `uvicorn`. Render's free plan has no pre-deploy step. Migrations are written to be additive, so the old version keeps working while the new one migrates.
+**Decided.** On Vercel, the build step (`app/vercel_build.py`) runs `alembic upgrade head` for production deploys, and a failed migration stops the deploy. The Docker image runs it before `uvicorn`, because Render's free plan has no pre-deploy step. Migrations are written to be additive, so the old version keeps working while the new one migrates.
 
 **Rejected.** Running migrations from CI against production, which would need the production database URL in GitHub secrets.
 
@@ -143,3 +143,11 @@ Each entry says what was decided, what was rejected and what it costs. The first
 **Decided.** ECharts is loaded on `/admin` only, with the bar chart, four components and the SVG renderer registered. Its colours come from `chart-theme.ts`, a hex copy of the OKLCH tokens, and a unit test converts `globals.css` and fails if the two drift.
 
 **Rejected.** `registerTheme` with a JSON theme, which would be a third copy of the colours with no test.
+
+## 24. The API runs on Vercel Functions, not Render
+
+**Decided.** The API deploys to Vercel as a second project, beside the web one. Render, the first plan, asks for a payment method before it deploys even a free service, and the owner's cards were declined. On Vercel there is no process between requests, so serverless mode (switched on by Vercel's `VERCEL=1`) skips the background worker and drains the outbox at the end of the request that queued the work, after the reply has gone out. The 15-minute cron retries what fails. The Dockerfile and `render.yaml` stay, so the API can still run on Render or any container host, where the worker runs as before.
+
+**Rejected.** Hugging Face Spaces, which now charge for Docker Spaces, and Koyeb, which places a $29 hold on a card. Relying on FastAPI's background tasks after the response, which Vercel does not document as running once the response has ended.
+
+**Cost.** A failed CRM write is retried on the next chat turn or within 15 minutes, not after the worker's 10 seconds, and the chat stream stays open a second or two after the reply while the write finishes.

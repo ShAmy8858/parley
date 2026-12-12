@@ -9,10 +9,15 @@ All notable changes to Parley. The format follows [Keep a Changelog](https://kee
 - The language models answer again. Groq retired the two Llama models Parley used, and the Gemini API now refuses a client deadline under 10 seconds, so every model call failed and the rules and templates answered alone. The defaults are now `openai/gpt-oss-120b` (reading), `openai/gpt-oss-20b` (replies) and `gemini-3.5-flash-lite` (fallback), with low reasoning effort for the gpt-oss models, a 1024-token output cap (reasoning counts against it) and a 10-second floor on Gemini's client deadline.
 - Streamed replies from Gemini 3, which arrive as lists of content blocks, were dropped; they are now read.
 
+### Added
+
+- The API runs on Vercel Functions, so the whole project deploys without a payment method. `pyproject.toml` names the entrypoint and a build step that applies the migrations on production deploys, and `vercel.json` places the function in Singapore. Serverless mode, switched on by Vercel's `VERCEL=1`, skips the background worker: the chat turn that queues CRM writes finishes them after its reply, and Telegram updates are answered before the webhook returns.
+
 ### Changed
 
 - The eval publishes a model score only when the model answered every case itself, and its result names any case the rules answered instead. The model with the rules scores 40 of 40.
-- The runbook creates the Render service by hand, because Render asks for a payment method before deploying a Blueprint, and uses a HubSpot service key, which replaced private apps.
+- The runbook deploys the API to Vercel (Render asks for a payment method first; it stays documented) and uses a HubSpot service key, which replaced private apps.
+- The privacy page names Vercel as the host of the site and the API.
 
 ## [0.1.0] - 2026-12-12
 

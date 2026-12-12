@@ -32,6 +32,15 @@ dev = [
 [tool.uv]
 package = false
 
+# Vercel Functions (docs/RUNBOOK.md, First deployment): the ASGI app to serve, and a build
+# step that applies the migrations on production deploys. Vercel installs the locked
+# dependencies without the dev group (uv sync --frozen --no-dev).
+[tool.vercel]
+entrypoint = "app.asgi:app"
+
+[tool.vercel.scripts]
+build = "python -m app.vercel_build"
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"

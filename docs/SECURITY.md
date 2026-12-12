@@ -40,8 +40,8 @@ Run on 2026-12-12 against the local build. The deployed site has not been checke
 ## Accepted risks
 
 - **Basic auth has no lockout.** The owner password is at least 12 random characters and is compared in constant time; Vercel's platform limits apply, but there is no per-account lockout. Acceptable for a demo with no real customer data.
-- **Shared rate-limit bucket until configured.** Until `TRUSTED_PROXY_HOPS` is set after deploy (`docs/RUNBOOK.md`), every visitor on Render shares the proxy's address, so the per-address limit is global. This fails safe (stricter, not looser).
+- **Shared rate-limit bucket until configured.** Until `TRUSTED_PROXY_HOPS` is set after deploy (`docs/RUNBOOK.md`), every visitor shares the proxy's address, so the per-address limit is global. This fails safe (stricter, not looser).
 - **Model providers see message text.** Groq and Gemini free tiers may keep what is sent. The privacy page says so and asks visitors to use made-up details.
 - **A shared phone number means a shared contact.** Upserting by phone merges two people on one number into one HubSpot contact with separate deals. Accepted as the way a salesperson would treat them.
 - **ESLint 9 is past end of life.** It is required by `eslint-config-next` 15, which the PRD's Next.js 15 needs. It is a development tool and does not ship.
-- **No error tracker yet.** Errors are visible only in Render and Vercel logs until Sentry is added (see `docs/DECISIONS.md`).
+- **No error tracker yet.** Errors are visible only in the Vercel logs until Sentry is added (see `docs/DECISIONS.md`).

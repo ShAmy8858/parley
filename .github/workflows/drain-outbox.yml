@@ -1,7 +1,8 @@
 name: Drain the CRM outbox
 
-# The API's own worker sleeps with the free Render instance. Every 15 minutes this wakes
-# the API and asks it to write anything still queued, so leads reach HubSpot regardless.
+# On Vercel the API has no background worker, and on Render's free plan it sleeps when
+# idle. Every 15 minutes this asks the API to write anything still queued, including
+# retries of failed writes, so leads reach HubSpot regardless.
 on:
   schedule:
     - cron: "*/15 * * * *"

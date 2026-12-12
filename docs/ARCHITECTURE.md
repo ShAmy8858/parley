@@ -27,7 +27,7 @@ flowchart LR
   V -->|POST /chat, SSE| A
   T[Telegram] -->|webhook| A
   W -->|server-side, admin token| A
-  subgraph A[FastAPI on Render]
+  subgraph A[FastAPI on Vercel]
     CH[channels: web SSE, telegram] --> EN[dialogue engine]
     EN --> EX[extraction: LLM + rules]
     EN --> FSM[dialogue FSM, pure]
@@ -219,6 +219,10 @@ A retry reads `row.result` and skips the steps that already succeeded, so it nev
 
 The owner's Retry resets the row and tries it once before answering, holding the same lock as the drain, so the background loop cannot write it twice; if the loop got there first, the retry finds it done and says so. An attempt that outlasts the 12-second wait keeps running, and one cut off by a shutdown keeps its lease until a later drain picks it up.
 
+### On Vercel: serverless mode
+
+Vercel Functions run code only while a request is open, so there is no background worker there. Vercel sets `VERCEL=1`, which switches on `serverless`: the worker loop does not start, and the chat stream, after its `done` event, drains the outbox before it closes. The visitor already has the reply; the page polls the record and the stamp lands when the write finishes. A Telegram update is answered, and its writes made, before the webhook returns. A write that fails keeps its backoff and is retried by the next request that drains or by the 15-minute cron; a row whose drain was cut off keeps its lease until then.
+
 ### Handoff
 
 A handoff starts when the visitor asks for a person, after two turns in a row the agent could not understand, or when a confirmed lead scores hot. The engine writes a `handoffs` row and an outbox row of kind `handoff_alert` in the same transaction; the worker posts the summary to Slack or Discord with the same retry rules as CRM writes. If the visitor asks for a person before giving a phone number, the agent asks for one first.
@@ -248,16 +252,16 @@ A handoff starts when the visitor asks for a person, after two turns in a row th
 | Audit log | logger `app.audit` | Owner actions: `owner_retry` (row, kind, previous status), `owner_drain` (counts), `owner_fault_switch` (on or off), each with `actor` |
 | Job runs | logger `app.outbox.worker` | `outbox_drained` with claimed, done, retrying and dead counts for every drain that did work; a dead-lettered write raises a Slack or Discord alert; the 15-minute GitHub Actions drain fails its run (and GitHub emails the owner) when a write has died |
 | Agent turns | `messages.meta` on each agent message | which reader ran (model or rules), the intent, the fields it found, the reply writer, the FSM step and actions, token usage per model call, latency, and why a model reply was replaced by a template. Provider fallbacks are logged by `app.llm.fallback` |
-| Health | `GET /healthz` (fast, no database), `GET /readyz` (database round trip) | Render's health check uses `/readyz` |
+| Health | `GET /healthz` (fast, no database), `GET /readyz` (database round trip) | The page pings `/healthz`; Render's health check, where Render hosts it, uses `/readyz` |
 
-Logs are JSON on stdout, which Render keeps for its free-plan retention period. There is no error tracker yet (see `docs/DECISIONS.md`).
+Logs are JSON on stdout, which Vercel keeps for its free-plan retention period. There is no error tracker yet (see `docs/DECISIONS.md`).
 
 ## Free-tier limits that shape the design
 
 | Limit | Effect | What happens when it is hit |
 |---|---|---|
-| Render free instance sleeps after idle | First request takes 30 to 60 s | The page pings `/healthz` on load and shows "Waking the server" with real elapsed time |
-| Render runs one process, sleeps | Background worker stops while asleep | GitHub Actions cron calls `/admin/outbox/drain` every 15 minutes |
+| The API starts cold after idle | First request is slower (seconds on Vercel, up to a minute on Render's free plan) | The page pings `/healthz` on load and shows "Waking the server" with real elapsed time when it is slow |
+| Vercel runs code only while a request is open | No background worker | Serverless mode: a request that queues CRM writes finishes them before its response ends, and a GitHub Actions cron calls `/admin/outbox/drain` every 15 minutes for retries (see below) |
 | Groq free tier rate limits | Extraction or reply fails with 429 | Gemini is tried next, then the rules extractor and templates, with a visible notice |
 | Neon scales to zero | First query after idle is slow | Pool pre-ping; the waking state covers it |
 | HubSpot free CRM | Default pipeline only, no custom unique properties | Upsert by searching the normalised phone; stage per tier is configurable |

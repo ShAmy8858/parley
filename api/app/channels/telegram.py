@@ -123,5 +123,10 @@ async def telegram_webhook(
     except (ValidationError, ValueError) as error:
         raise AppError(400, "bad_request", "Not a Telegram update.") from error
     if update.message is not None and update.message.chat.type == "private":
-        background.add_task(process_update, container, container.telegram, update)
+        if settings.serverless:
+            # Nothing runs after the response there, so answer before returning.
+            await process_update(container, container.telegram, update)
+            await container.finish_queued_work()
+        else:
+            background.add_task(process_update, container, container.telegram, update)
     return {"ok": True}

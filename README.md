@@ -28,7 +28,7 @@ Not deployed yet. `docs/RUNBOOK.md` lists the steps; the link goes here once it 
 ```mermaid
 flowchart LR
   V[Visitor] -->|page| W[Next.js on Vercel]
-  V -->|POST /chat, streamed| A[FastAPI on Render]
+  V -->|POST /chat, streamed| A[FastAPI on Vercel]
   T[Telegram] -->|webhook| A
   W -->|owner view, server-side| A
   A --> P[(Postgres on Neon)]
@@ -92,7 +92,7 @@ CI runs all of this on every pull request, the API tests a second time on Postgr
 
 ## Deployment
 
-The web app deploys to Vercel from `web/`, the API to Render from `api/` with its Dockerfile (`render.yaml` describes the service), the database is Neon, and a GitHub Actions cron drains the outbox every 15 minutes because the free API sleeps. `docs/RUNBOOK.md` has the first deployment step by step, the smoke test, rollback, secret rotation and what to check when something breaks.
+The web app and the API deploy to Vercel as two projects, from `web/` and `api/`, with no payment method needed. The database is Neon, and a GitHub Actions cron drains the outbox every 15 minutes, because the API on Vercel has no background worker. The API's Dockerfile also runs it on Render (`render.yaml`), which asks for a card first. `docs/RUNBOOK.md` has the first deployment step by step, the smoke test, rollback, secret rotation and what to check when something breaks.
 
 ## Three decisions
 
@@ -107,9 +107,9 @@ The rest, each with the alternative that was rejected, are in `docs/DECISIONS.md
 - It is not deployed yet, so there is no live link, no HubSpot recording and no Lighthouse score from a live URL.
 - Without a model key the rule-based reader handles short, plain answers well and longer free-form messages less well.
 - The agent asks a fixed set of questions. Off-script questions get "our salesperson will answer that on the call", not an answer.
-- Free tiers set the pace: the API sleeps after idle and takes up to a minute to wake, and the free model quotas cap a busy day (the page falls back to rules and says so).
+- Free tiers set the pace: the API starts cold after idle, and the free model quotas cap a busy day (the page falls back to rules and says so). On Vercel, a CRM write that fails is retried on the next chat turn or by the 15-minute cron, not after seconds.
 - Phone numbers must be Pakistani mobiles (`03xx`); others are not accepted.
-- There is no error tracker yet; errors are in the Render and Vercel logs.
+- There is no error tracker yet; errors are in the Vercel logs.
 
 ## Licence and credits
 

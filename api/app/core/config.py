@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ALERT_HOSTS = ("hooks.slack.com", "discord.com", "discordapp.com")
@@ -73,6 +73,11 @@ class Settings(BaseSettings):
     trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
 
     run_worker: bool = True
+    # True on a host that freezes the process between requests: Vercel Functions, which
+    # set VERCEL=1, so it switches on by itself there. The background worker does not run;
+    # a request that queues CRM work finishes it before its response ends, and the
+    # GitHub Actions cron retries whatever failed.
+    serverless: bool = Field(default=False, validation_alias=AliasChoices("serverless", "vercel"))
     outbox_max_attempts: int = Field(default=5, ge=1, le=20)
     outbox_base_delay_seconds: float = Field(default=10.0, gt=0)
     outbox_poll_seconds: float = Field(default=5.0, gt=0)

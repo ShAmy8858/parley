@@ -45,8 +45,8 @@ export default function PrivacyPage() {
       <h2>Your address</h2>
       <p>
         Your IP address is used for a minute at a time to limit how fast messages can be sent. Parley does not
-        store it with the conversation or write it to its logs. The hosting providers, Vercel and Render, keep
-        their own request logs.
+        store it with the conversation or write it to its logs. Vercel, which hosts the site and the API, keeps its
+        own request logs.
       </p>
 
       <h2>On Telegram</h2>

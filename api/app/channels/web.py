@@ -136,6 +136,9 @@ async def chat(
                     "message": "The reply failed part way. Send your message again.",
                 },
             )
+        # After the last event, so the visitor is not kept waiting; the page polls the
+        # record for the CRM result.
+        await container.finish_queued_work()
 
     return StreamingResponse(
         stream(),

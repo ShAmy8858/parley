@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
@@ -36,6 +37,8 @@ class _BuildFromSettings:
 
 FROM_SETTINGS = _BuildFromSettings()
 
+log = logging.getLogger(__name__)
+
 
 @dataclass
 class Container:
@@ -52,6 +55,23 @@ class Container:
     worker: OutboxWorker
     dialogue: Engine
     telegram: TelegramBot | None
+
+    @property
+    def runs_worker(self) -> bool:
+        return self.settings.run_worker and not self.settings.serverless
+
+    async def finish_queued_work(self) -> None:
+        """On a serverless host, write what this request queued while it is still open.
+
+        Elsewhere the background worker does it. A failure here is logged, not raised: the
+        visitor already has the reply, the row stays queued, and the cron retries it.
+        """
+        if not self.settings.serverless:
+            return
+        try:
+            await self.worker.drain()
+        except Exception:
+            log.exception("outbox_inline_drain_failed")
 
     async def close(self) -> None:
         await self.http.aclose()

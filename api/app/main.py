@@ -50,7 +50,7 @@ def create_app(
         container = factory(settings)
         app.state.container = container
         stop = asyncio.Event()
-        task = asyncio.create_task(container.worker.run(stop)) if settings.run_worker else None
+        task = asyncio.create_task(container.worker.run(stop)) if container.runs_worker else None
         log.info("startup", extra={"llm": container.llm_name, "crm": container.crm.provider})
         try:
             yield
