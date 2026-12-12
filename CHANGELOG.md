@@ -11,6 +11,7 @@ All notable changes to Parley. The format follows [Keep a Changelog](https://kee
 
 ### Added
 
+- Live at https://parley-ebon-mu.vercel.app, with the API at https://parley-uza6.vercel.app, both on Vercel's free plan.
 - The API runs on Vercel Functions, so the whole project deploys without a payment method. `pyproject.toml` names the entrypoint and a build step that applies the migrations on production deploys, and `vercel.json` places the function in Singapore. Serverless mode, switched on by Vercel's `VERCEL=1`, skips the background worker: the chat turn that queues CRM writes finishes them after its reply, and Telegram updates are answered before the webhook returns.
 
 ### Changed

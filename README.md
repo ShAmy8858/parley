@@ -6,7 +6,9 @@ Parley is a lead-qualifying agent for a service business: it talks to a visitor 
 
 ## Live demo
 
-Not deployed yet. `docs/RUNBOOK.md` lists the steps; the link goes here once it is live. A recording of a lead arriving in HubSpot will follow the deploy.
+**[parley-ebon-mu.vercel.app](https://parley-ebon-mu.vercel.app)**
+
+Click the first suggested message, then answer the agent's questions with made-up details: the record fills in beside the chat, the lead is scored, and the contact, deal and transcript are written to HubSpot. Both the site and the API ([health check](https://parley-uza6.vercel.app/healthz)) run on Vercel's free plan, so after a quiet spell the first answer takes a few seconds longer. The owner view at `/admin` is password-protected. A recording of a lead arriving in HubSpot will follow.
 
 ## Features
 
@@ -104,7 +106,7 @@ The rest, each with the alternative that was rejected, are in `docs/DECISIONS.md
 
 ## Known limits
 
-- It is not deployed yet, so there is no live link, no HubSpot recording and no Lighthouse score from a live URL.
+- There is no recording of a lead arriving in HubSpot yet, and no Lighthouse score from the live site.
 - Without a model key the rule-based reader handles short, plain answers well and longer free-form messages less well.
 - The agent asks a fixed set of questions. Off-script questions get "our salesperson will answer that on the call", not an answer.
 - Free tiers set the pace: the API starts cold after idle, and the free model quotas cap a busy day (the page falls back to rules and says so). On Vercel, a CRM write that fails is retried on the next chat turn or by the 15-minute cron, not after seconds.
