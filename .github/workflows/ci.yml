@@ -54,10 +54,19 @@ jobs:
         run: env -u TEST_DATABASE_URL uv run python -m pytest -q
       - name: Tests (Postgres)
         run: uv run python -m pytest -q
-      - name: Migrations apply and match the models (Postgres)
+      - name: Migrations apply, roll back and match the models (Postgres)
+        # A database of its own: the test run above leaves its tables in parley_test.
         env:
-          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+          DATABASE_URL: postgresql+psycopg://parley:ci-only-password@localhost:5432/parley_migrations
         run: |
+          uv run python - <<'PY'
+          import psycopg
+
+          url = "postgresql://parley:ci-only-password@localhost:5432/parley_test"
+          with psycopg.connect(url, autocommit=True) as connection:
+              connection.execute("CREATE DATABASE parley_migrations")
+          PY
+          uv run python -m alembic upgrade head
           uv run python -m alembic downgrade base
           uv run python -m alembic upgrade head
           uv run python -m alembic check
@@ -185,4 +194,4 @@ jobs:
       - name: gitleaks
         run: |
           docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
-            git /repo --redact --verbose --exit-code 1
+            git /repo --redact --verbose --exit-code 1 --gitleaks-ignore-path /repo

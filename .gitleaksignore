@@ -1,0 +1,6 @@
+# Reviewed findings that are not secrets. Each line is a gitleaks fingerprint.
+#
+# The first commit set a fixed CONVERSATION_SECRET for the throwaway end-to-end test API in
+# web/playwright.config.ts. It signed nothing outside test runs; the config now makes a fresh
+# random value for every run.
+1404cbfbd622d837bd4d12b0540a10cbf82523cd:web/playwright.config.ts:generic-api-key:49

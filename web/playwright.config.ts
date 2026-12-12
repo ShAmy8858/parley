@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import { defineConfig, devices } from "@playwright/test";
 
 import { E2E_ADMIN } from "./tests/e2e/helpers";
@@ -12,7 +14,10 @@ const WEB_PORT = 3010;
 const API_URL = `http://localhost:${API_PORT}`;
 const WEB_URL = `http://localhost:${WEB_PORT}`;
 
-const ADMIN_TOKEN = "e2e-admin-token-0123456789-abcdef";
+// Fresh for every run: only the two servers started below use them, so nothing that
+// looks like a credential is written into the repository.
+const ADMIN_TOKEN = randomBytes(32).toString("base64url");
+const CONVERSATION_SECRET = randomBytes(32).toString("base64url");
 
 const next = "node ./node_modules/next/dist/bin/next";
 
@@ -46,7 +51,7 @@ export default defineConfig({
         DATABASE_URL: "sqlite+aiosqlite:///./e2e.db",
         WEB_ORIGINS: WEB_URL,
         PUBLIC_WEB_URL: WEB_URL,
-        CONVERSATION_SECRET: "e2e-conversation-secret-0123456789-abcdef",
+        CONVERSATION_SECRET,
         ADMIN_TOKEN,
         GROQ_API_KEY: "",
         GEMINI_API_KEY: "",
