@@ -7,6 +7,8 @@ where the web page and README read it.
 
 A case passes when the extractor returns exactly the expected fields with the expected
 values (nothing missing, nothing extra) and, where the case names one, the expected intent.
+A model run is published only if the model answered every case: a case the rules answered
+because the model was unavailable (rate limit, outage) says nothing about the model.
 """
 
 from __future__ import annotations
@@ -29,6 +31,8 @@ from app.extraction.types import Extraction
 HERE = Path(__file__).resolve().parent
 CASES_PATH = HERE / "roman_urdu.jsonl"
 PUBLISHED_PATH = HERE.parents[1] / "web" / "src" / "content" / "eval-results.json"
+# Pause between model calls to stay inside the free tiers' per-minute token limits.
+MODEL_PACE_SECONDS = 2.0
 
 
 # The rule extractor's score the first time it met this set, before its rules were
@@ -57,6 +61,8 @@ class Outcome:
     got: dict[str, object]
     intent: str
     passed: bool
+    # The model was unavailable, so the rules alone answered this case.
+    rules_only: bool = False
 
 
 def load_cases(path: Path = CASES_PATH) -> list[Case]:
@@ -86,7 +92,7 @@ def judge(case: Case, extraction: Extraction) -> Outcome:
     got = {item.field.value: _plain(item.value) for item in extraction.evidence}
     intent = extraction.intent.value
     passed = got == case.expect and (case.intent is None or case.intent == intent)
-    return Outcome(case, got, intent, passed)
+    return Outcome(case, got, intent, passed, rules_only=extraction.model_unavailable)
 
 
 def run_rules(cases: list[Case]) -> list[Outcome]:
@@ -110,12 +116,13 @@ async def run_model(cases: list[Case]) -> tuple[list[Outcome], str]:
     for case in cases:
         extraction = await extractor.extract(case.message, case.awaiting, allow_model=True)
         outcomes.append(judge(case, extraction))
+        await asyncio.sleep(MODEL_PACE_SECONDS)
     return outcomes, llm.name
 
 
 def summary(outcomes: list[Outcome], mode: str, model: str | None) -> dict[str, object]:
     passed = sum(outcome.passed for outcome in outcomes)
-    return {
+    result: dict[str, object] = {
         "mode": mode,
         "model": model,
         "cases": len(outcomes),
@@ -124,6 +131,9 @@ def summary(outcomes: list[Outcome], mode: str, model: str | None) -> dict[str, 
         "failed": [outcome.case.id for outcome in outcomes if not outcome.passed],
         "run_on": datetime.now(UTC).date().isoformat(),
     }
+    if mode == "model":
+        result["rules_only"] = [outcome.case.id for outcome in outcomes if outcome.rules_only]
+    return result
 
 
 def report(outcomes: list[Outcome], result: dict[str, object]) -> None:
@@ -135,6 +145,8 @@ def report(outcomes: list[Outcome], result: dict[str, object]) -> None:
         print(f"     got      {outcome.got} intent={outcome.intent}")
     rate = f"{result['pass_rate']:.1%}"
     print(f"\n{result['mode']}: {result['passed']}/{result['cases']} passed ({rate})")
+    if result.get("rules_only"):
+        print(f"the model was unavailable for {result['rules_only']}; the rules answered those")
 
 
 def publish(result: dict[str, object]) -> None:
@@ -173,6 +185,9 @@ def main(argv: list[str] | None = None) -> int:
         model_result = summary(model_outcomes, "model", model_name)
         report(model_outcomes, model_result)
         if args.publish:
+            if model_result["rules_only"]:
+                print("Not publishing the model result: run it again once the model answers.")
+                return 1
             publish(model_result)
     return 0
 

@@ -43,13 +43,15 @@ class Settings(BaseSettings):
     admin_token: SecretStr = Field(min_length=24)
 
     groq_api_key: SecretStr | None = None
-    groq_extract_model: str = "llama-3.3-70b-versatile"
-    groq_reply_model: str = "llama-3.1-8b-instant"
+    groq_extract_model: str = "openai/gpt-oss-120b"
+    groq_reply_model: str = "openai/gpt-oss-20b"
     gemini_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     llm_timeout_seconds: float = 8.0
     llm_daily_call_limit: int = 3000
-    llm_max_output_tokens: int = 400
+    # Reasoning models (gpt-oss, Gemini 3) spend part of this on hidden reasoning before
+    # they answer; at 400 they ran out before writing anything.
+    llm_max_output_tokens: int = 1024
 
     hubspot_token: SecretStr | None = None
     hubspot_pipeline: str = "default"

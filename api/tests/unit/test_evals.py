@@ -1,10 +1,12 @@
 """The Roman Urdu phrasing set runs on every test run, and the published number must be current."""
 
 import json
+from dataclasses import replace
 
 import pytest
 
-from evals.run import PUBLISHED_PATH, load_cases, run_rules, summary
+from app.extraction.rules import RuleExtractor
+from evals.run import PUBLISHED_PATH, judge, load_cases, run_rules, summary
 
 
 def test_the_set_has_forty_cases_with_unique_ids() -> None:
@@ -24,3 +26,14 @@ def test_published_rules_result_matches_this_run() -> None:
     current = summary(run_rules(load_cases()), "rules", None)
     for key in ("cases", "passed", "pass_rate", "failed"):
         assert published[key] == current[key], f"run `uv run python -m evals.run --publish` ({key})"
+
+
+def test_a_model_run_names_the_cases_the_rules_answered_instead() -> None:
+    case = load_cases()[0]
+    from_rules = RuleExtractor().extract(case.message, case.awaiting)
+    answered = judge(case, from_rules)
+    covered = judge(case, replace(from_rules, model_unavailable=True))
+
+    assert summary([answered, covered], "model", "groq")["rules_only"] == [case.id]
+    assert summary([answered], "model", "groq")["rules_only"] == []
+    assert "rules_only" not in summary([covered], "rules", None)

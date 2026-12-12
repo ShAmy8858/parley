@@ -42,9 +42,9 @@ flowchart LR
 |---|---|
 | Web | Next.js 15 (App Router), React 19, TypeScript (strict), Tailwind CSS 4, Radix Dialog, ECharts on the owner view only |
 | API | Python 3.12, FastAPI, Pydantic 2, SQLAlchemy 2 (async), Alembic, LangChain behind Parley's own `LLMProvider` |
-| Models | Groq (Llama 3.3 70B to read, Llama 3.1 8B to phrase), Gemini 2.5 Flash as the fallback |
+| Models | Groq (gpt-oss-120b to read, gpt-oss-20b to phrase), Gemini 3.5 Flash-Lite as the fallback |
 | Data | Postgres on Neon in production, SQLite locally |
-| Integrations | HubSpot CRM v3 (private app token), Slack or Discord incoming webhooks, Telegram Bot API, Upstash Redis for rate limits |
+| Integrations | HubSpot CRM v3 (service key), Slack or Discord incoming webhooks, Telegram Bot API, Upstash Redis for rate limits |
 | Tests | pytest, Vitest, Playwright with axe |
 
 More in `docs/ARCHITECTURE.md` (components, data model, API, flows, threat model) and `docs/DESIGN.md` (the design direction and tokens).
@@ -88,7 +88,7 @@ pnpm test:e2e                            # Playwright: builds the site, starts t
 
 CI runs all of this on every pull request, the API tests a second time on Postgres 17, plus a Docker build with a smoke test, `pip-audit`, `pnpm audit` and gitleaks.
 
-**About the eval number.** The Roman Urdu set is 40 messages written by the developer, not collected from users. The rule-based reader scored 34 of 40 on its first run; its rules were then extended for what the set found, and it now scores 40 of 40. That makes the set a regression test, not an accuracy measure on unseen messages, and the page says so. The model's score is shown as not measured until it is run with a key (`uv run python -m evals.run --model --publish`).
+**About the eval number.** The Roman Urdu set is 40 messages written by the developer, not collected from users. The rule-based reader scored 34 of 40 on its first run; its rules were then extended for what the set found, and it now scores 40 of 40. That makes the set a regression test, not an accuracy measure on unseen messages, and the page says so. The model with the rules also scored 40 of 40 (Groq's gpt-oss-120b answered every case). Because the rules alone already pass the set, that score shows the model adds no wrong fields; it does not show what the model adds on longer messages. The runner publishes a model score only when the model answered every case itself (`uv run python -m evals.run --model --publish`).
 
 ## Deployment
 
@@ -105,7 +105,7 @@ The rest, each with the alternative that was rejected, are in `docs/DECISIONS.md
 ## Known limits
 
 - It is not deployed yet, so there is no live link, no HubSpot recording and no Lighthouse score from a live URL.
-- The model's eval score is unmeasured until a Groq or Gemini key is used. Without a key the rule-based reader handles short, plain answers well and longer free-form messages less well.
+- Without a model key the rule-based reader handles short, plain answers well and longer free-form messages less well.
 - The agent asks a fixed set of questions. Off-script questions get "our salesperson will answer that on the call", not an answer.
 - Free tiers set the pace: the API sleeps after idle and takes up to a minute to wake, and the free model quotas cap a busy day (the page falls back to rules and says so).
 - Phone numbers must be Pakistani mobiles (`03xx`); others are not accepted.

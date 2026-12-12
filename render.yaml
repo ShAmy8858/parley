@@ -1,5 +1,7 @@
 # Render blueprint for the Parley API (free web service, Docker).
 # Values marked `sync: false` are entered in the Render dashboard, never committed.
+# Render asks for a payment method before deploying any Blueprint; without one, create the
+# same service by hand (docs/RUNBOOK.md, First deployment, step 5).
 services:
   - type: web
     name: parley-api

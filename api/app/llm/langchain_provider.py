@@ -86,9 +86,11 @@ class LangChainProvider:
                     meta = getattr(chunk, "usage_metadata", None) or {}
                     input_tokens += int(meta.get("input_tokens", 0))
                     output_tokens += int(meta.get("output_tokens", 0))
-                    content = chunk.content
-                    if isinstance(content, str) and content:
-                        yield StreamText(content)
+                    # Gemini 3 sends a list of content blocks, Groq a string; .text reads
+                    # the text from either and leaves out reasoning blocks.
+                    text = str(chunk.text)
+                    if text:
+                        yield StreamText(text)
         except TimeoutError as exc:
             raise LLMError(self.name, "timed out") from exc
         except LLMError:

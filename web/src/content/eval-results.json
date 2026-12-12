@@ -14,5 +14,15 @@
     "pass_rate": 0.85,
     "run_on": "2026-12-12"
   },
-  "note": "40 phrasings written by the developer to resemble how visitors in Pakistan type. They are not collected from real users. Exact-match scoring: every expected field, nothing extra."
+  "note": "40 phrasings written by the developer to resemble how visitors in Pakistan type. They are not collected from real users. Exact-match scoring: every expected field, nothing extra.",
+  "model": {
+    "mode": "model",
+    "model": "groq+gemini",
+    "cases": 40,
+    "passed": 40,
+    "pass_rate": 1.0,
+    "failed": [],
+    "run_on": "2026-12-12",
+    "rules_only": []
+  }
 }

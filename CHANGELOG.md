@@ -4,6 +4,16 @@ All notable changes to Parley. The format follows [Keep a Changelog](https://kee
 
 ## [Unreleased]
 
+### Fixed
+
+- The language models answer again. Groq retired the two Llama models Parley used, and the Gemini API now refuses a client deadline under 10 seconds, so every model call failed and the rules and templates answered alone. The defaults are now `openai/gpt-oss-120b` (reading), `openai/gpt-oss-20b` (replies) and `gemini-3.5-flash-lite` (fallback), with low reasoning effort for the gpt-oss models, a 1024-token output cap (reasoning counts against it) and a 10-second floor on Gemini's client deadline.
+- Streamed replies from Gemini 3, which arrive as lists of content blocks, were dropped; they are now read.
+
+### Changed
+
+- The eval publishes a model score only when the model answered every case itself, and its result names any case the rules answered instead. The model with the rules scores 40 of 40.
+- The runbook creates the Render service by hand, because Render asks for a payment method before deploying a Blueprint, and uses a HubSpot service key, which replaced private apps.
+
 ## [0.1.0] - 2026-12-12
 
 First complete build of the PRD. Not deployed yet.
