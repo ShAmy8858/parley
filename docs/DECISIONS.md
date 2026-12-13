@@ -110,11 +110,13 @@ Each entry says what was decided, what was rejected and what it costs. The first
 
 **Rejected.** Presenting 40 of 40 as an accuracy figure. The set was used to tune the rules, so it measures regressions, not accuracy on unseen messages.
 
-## 18. Two things move, as the PRD says
+## 18. Motion by surface: the PRD's in the console, the skill's around it
 
-**Decided.** Field values type in over 200 ms and the stamp lands in 320 ms. The mobile sheet slides because it is a state change. The admin chart draws without animation. Reduced motion turns both off.
+**Decided.** The console moves exactly as the PRD says: field values type in over 200 ms, the stamp lands in 320 ms, and the mobile sheet slides because it is a state change. The owner view gets functional motion only: the chart's bars grow once on load and the figures tween when an action changes them. The home page around the console uses the skill's section 8.7 patterns: smooth scrolling, a hero entrance, a canvas drawing of messages becoming a record, fill buttons, heading and block reveals, count-ups of real figures, a marquee of test-set messages, tilted product shots and one pinned scene. Reduced motion turns all of it off, and no content waits on an animation. `docs/DESIGN.md` has the full plan.
 
-**Rejected.** The skill's default motion plan (scroll reveals, smooth scrolling). The PRD's "Nothing else moves" wins.
+**Rejected.** Reading the PRD's "Nothing else moves" as covering the whole site, which the first build did: the home page was the console under a slim header, with no first screen saying what Parley is and none of the motion the skill asks for. The skill itself limits work areas to functional motion, so the two agree once each is applied to its own surface. Also rejected: any ambient motion inside the console or the owner view.
+
+**Cost.** The home page carries Lenis and a canvas loop (the route is 70.5 kB, 188 kB first load). The accessibility checks wait for reveals to settle before running axe, and run once more with reduced motion so every section is checked.
 
 ## 19. The stamp sits in the record's header
 
@@ -140,9 +142,9 @@ Each entry says what was decided, what was rejected and what it costs. The first
 
 ## 23. ECharts only on the owner view, coloured from the tokens
 
-**Decided.** ECharts is loaded on `/admin` only, with the bar chart, four components and the SVG renderer registered. Its colours come from `chart-theme.ts`, a hex copy of the OKLCH tokens, and a unit test converts `globals.css` and fails if the two drift.
+**Decided.** ECharts is loaded on `/admin` only, with the bar chart, four components and the SVG renderer registered. Its colours come from `src/lib/palette.ts`, a hex copy of the OKLCH tokens that the home page's canvas drawing also reads, and a unit test converts `globals.css` and fails if the two drift. A light and a dark ECharts theme are built from it in code and registered, and a change of colour scheme switches the chart with `setTheme` instead of rebuilding it.
 
-**Rejected.** `registerTheme` with a JSON theme, which would be a third copy of the colours with no test.
+**Rejected.** A JSON theme file, which would be a third copy of the colours with no test.
 
 ## 24. The API runs on Vercel Functions, not Render
 
@@ -151,3 +153,11 @@ Each entry says what was decided, what was rejected and what it costs. The first
 **Rejected.** Hugging Face Spaces, which now charge for Docker Spaces, and Koyeb, which places a $29 hold on a card. Relying on FastAPI's background tasks after the response, which Vercel does not document as running once the response has ended.
 
 **Cost.** A failed CRM write is retried on the next chat turn or within 15 minutes, not after the worker's 10 seconds, and the chat stream stays open a second or two after the reply while the write finishes.
+
+## 25. The pinned scene uses CSS sticky, not GSAP ScrollTrigger
+
+**Decided.** "How it works" pins its record with `position: sticky` from 1024 px up. An IntersectionObserver watching a line across the middle of the screen picks the step, and the record shows that step's state with short transitions. The steps are an ordinary ordered list, and the record beside them is hidden from screen readers, since the steps already say what it shows.
+
+**Rejected.** GSAP ScrollTrigger, which the skill names for pinned scenes. GSAP is free to use, but under its own "no charge" licence rather than an open-source one, and this repository is MIT throughout. Also rejected: scrubbing the record in step with the scroll position, which starts to feel like the scroll is being taken over.
+
+**Cost.** The record moves from step to step rather than in proportion to the scroll, and below 1024 px there is no pinning: the record shows its finished state above the steps.

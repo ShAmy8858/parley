@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { checkBasicAuth, constantTimeEqual, MIN_PASSWORD_LENGTH } from "@/lib/basic-auth";
+import { cn } from "@/lib/cn";
 import { buildCsp } from "@/lib/csp";
 import { formatIn, formatPkr, formatPkrShort, formatYears } from "@/lib/format";
 
@@ -74,5 +75,16 @@ describe("format", () => {
     expect(formatIn("2026-12-01T09:00:40Z", now)).toBe("in 40 s");
     expect(formatIn("2026-12-01T09:03:00Z", now)).toBe("in 3 min");
     expect(formatIn("2026-12-01T08:59:00Z", now)).toBe("now");
+  });
+});
+
+describe("cn", () => {
+  it("keeps a theme text size next to a text colour", () => {
+    expect(cn("text-h2", "text-ink-2")).toBe("text-h2 text-ink-2");
+    expect(cn("text-mono text-ink", "text-dust")).toBe("text-mono text-dust");
+  });
+
+  it("lets a later size win over an earlier one", () => {
+    expect(cn("text-h2", "text-h3")).toBe("text-h3");
   });
 });

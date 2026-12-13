@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   // Pages are dynamic (the CSP nonce), and Next.js 15 would then stream metadata into the body
   // for ordinary browsers. The metadata is static, so put it in <head> for every client.
   htmlLimitedBots: /.*/,
+  // Product screenshots are mostly small text, which needs a higher quality than photographs.
+  images: { formats: ["image/avif", "image/webp"], qualities: [75, 85] },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },

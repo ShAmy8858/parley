@@ -35,6 +35,18 @@ function announcementFor(reply: string, lead: Lead, newFields: string[]): string
   return captured.length ? `${reply} Record updated: ${captured.join(", ")}.` : reply;
 }
 
+/**
+ * Show a visitor message the record points to: centred in the transcript, with the whole
+ * console on screen (the page scrolls only as far as it must), and focus on the message.
+ */
+function revealMessage(id: string) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  target.scrollIntoView({ block: "center" });
+  target.closest("section")?.scrollIntoView({ block: "nearest" });
+  target.focus({ preventScroll: true });
+}
+
 export function Console({ apiUrl }: { apiUrl: string }) {
   const [state, dispatch] = useReducer(consoleReducer, GREETING, initialState);
   const [draft, setDraft] = useState("");
@@ -171,12 +183,29 @@ export function Console({ apiUrl }: { apiUrl: string }) {
   const messageNumbers = useMemo(() => visitorNumbers(state.lines), [state.lines]);
   const crmLabel = health.kind === "ready" ? health.health.crm_label : null;
 
-  const showSource = useCallback((field: Field) => {
-    if (!field.source) return;
-    setSheetOpen(false);
-    setActiveField(field.name);
-    const target = document.getElementById(`msg-${field.source.message_id}`);
-    target?.scrollIntoView({ block: "center" });
+  // On a phone the source link sits in the sheet: the message is shown once the sheet has
+  // closed, instead of focus going back to the button that opened it.
+  const pendingSource = useRef<string | null>(null);
+  const showSource = useCallback(
+    (field: Field) => {
+      if (!field.source) return;
+      setActiveField(field.name);
+      const id = `msg-${field.source.message_id}`;
+      if (sheetOpen) {
+        pendingSource.current = id;
+        setSheetOpen(false);
+      } else {
+        revealMessage(id);
+      }
+    },
+    [sheetOpen],
+  );
+  const onSheetCloseFocus = useCallback((event: Event) => {
+    const id = pendingSource.current;
+    if (!id) return;
+    pendingSource.current = null;
+    event.preventDefault();
+    revealMessage(id);
   }, []);
 
   const recordBody = (
@@ -196,14 +225,15 @@ export function Console({ apiUrl }: { apiUrl: string }) {
 
   return (
     <section
+      id="try"
       aria-labelledby={titleId}
-      className="console-height grid grid-rows-[auto_minmax(0,1fr)] border-b border-rule md:grid-cols-2"
+      className="grid h-dvh min-h-[34rem] scroll-mt-0 grid-rows-[auto_minmax(0,1fr)] border-b border-rule md:grid-cols-2"
     >
       <div className="row-span-2 grid min-h-0 grid-rows-subgrid">
         <header className="border-b border-rule px-5 pt-4 pb-3 md:px-8 md:pt-6 md:pb-4">
-          <h1 id={titleId} className="text-h2">
+          <h2 id={titleId} className="text-h2">
             Talk to Roshni Solar
-          </h1>
+          </h2>
           <p className="mt-1 max-w-prose text-sm text-ink-2 sm:text-base md:mt-1.5">
             Parley is the agent answering. It asks what a salesperson needs, estimates a system, scores the
             lead and writes it to the CRM. Roshni Solar is a made-up installer in Islamabad.
@@ -242,6 +272,7 @@ export function Console({ apiUrl }: { apiUrl: string }) {
             lead={lead}
             open={sheetOpen}
             onOpenChange={setSheetOpen}
+            onCloseAutoFocus={onSheetCloseFocus}
             stamp={<Stamp lead={lead} landed={state.stampLanded} className="mt-3 self-start" />}
           >
             {recordBody}

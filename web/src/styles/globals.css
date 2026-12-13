@@ -18,13 +18,20 @@
   --moss: oklch(53.14% 0.0946 161.86); /* #2E7D5B */
   --moss-text: oklch(47.2% 0.0851 161.51); /* #256A4C */
   --sheet-shadow: 0 -1px 0 var(--rule), 0 -6px 12px oklch(22.1% 0.0057 106.86 / 0.08);
+  --shot-shadow: 0 1px 2px oklch(22.1% 0.0057 106.86 / 0.06), 0 12px 32px -12px oklch(22.1% 0.0057 106.86 / 0.18);
 
+  /* One motion language (docs/DESIGN.md, Motion). --ease is the skill's --ease-out. */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-press: 120ms;
   --dur-hover: 240ms;
+  --dur-reveal: 480ms;
+  --dur-fill: 600ms;
+  --dur-hero: 640ms;
   --dur-type: 200ms;
   --dur-stamp: 320ms;
   --dur-sheet: 240ms;
+  --stagger: 70ms;
   --header-h: 3.5rem;
 }
 
@@ -43,6 +50,7 @@
     --moss: oklch(71.42% 0.1098 160.76); /* #5DB88C */
     --moss-text: oklch(76.06% 0.1101 160.67); /* #6CC79A */
     --sheet-shadow: 0 -1px 0 var(--rule);
+    --shot-shadow: 0 0 0 1px var(--rule);
   }
 }
 
@@ -64,6 +72,8 @@
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-spline), ui-monospace, "Cascadia Mono", monospace;
 
+  --text-hero: clamp(2.375rem, 1.5rem + 2.8vw, 4rem);
+  --text-hero--line-height: 1.04;
   --text-display: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
   --text-display--line-height: 1.08;
   --text-h2: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
@@ -81,8 +91,10 @@
 
   --shadow-*: initial;
   --shadow-sheet: var(--sheet-shadow);
+  --shadow-shot: var(--shot-shadow);
 
   --ease-out: var(--ease);
+  --ease-in-out: var(--ease-io);
 }
 
 @layer base {
@@ -108,6 +120,14 @@
     text-wrap: balance;
   }
 
+  h1 {
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
   :focus-visible {
     outline: 2px solid var(--ember);
     outline-offset: 2px;
@@ -129,10 +149,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .console-height {
-    height: calc(100dvh - var(--header-h));
-  }
-
   /* The visitor's words a field came from. */
   .source-mark {
     text-decoration-line: underline;
@@ -149,7 +165,14 @@
   }
 }
 
-/* Motion 1 of 2: a field value types itself in. --chars is set per value at runtime. */
+/* ------------------------------------------------------------------------------------------
+ * Motion. The plan is in docs/DESIGN.md. The console, where people work, moves only as the PRD
+ * says: field values type in and the stamp lands. The sections around it take the skill's
+ * patterns. Nothing is hidden until JavaScript has switched motion on (html[data-motion="on"]),
+ * and everything rests under prefers-reduced-motion (end of file).
+ * ---------------------------------------------------------------------------------------- */
+
+/* Console 1 of 2: a field value types itself in. --chars is set per value at runtime. */
 .type-in {
   animation: type-in var(--dur-type) steps(var(--chars, 12), end) both;
 }
@@ -163,7 +186,7 @@
   }
 }
 
-/* Motion 2 of 2: the "Written to CRM" stamp lands. */
+/* Console 2 of 2: the "Written to CRM" stamp lands. */
 .stamp {
   transform: rotate(-4deg);
 }
@@ -223,9 +246,301 @@
   }
 }
 
+@layer components {
+  /*
+   * Buttons: an outlined button whose fill floods in from two opposite corners as growing
+   * circles while the label inverts, and which darkens on press. Transforms only, so it stays
+   * on the compositor. Primary rests in Ink and floods with Ember; secondary rests outlined and
+   * floods with Ink. Both labels meet 4.5:1 resting and filled, in both themes.
+   */
+  .btn-fill {
+    --rest-bg: transparent;
+    --rest-fg: var(--ink);
+    --edge: var(--ink);
+    --flood: var(--ink);
+    --on-flood: var(--paper);
+    --fill-scale: 12;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid var(--edge);
+    background-color: var(--rest-bg);
+    color: var(--rest-fg);
+    transition-property: color, border-color, filter;
+    transition-duration: var(--dur-hover), var(--dur-hover), var(--dur-press);
+    transition-timing-function: var(--ease);
+  }
+
+  .btn-fill::before,
+  .btn-fill::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 2.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--flood);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform var(--dur-fill) var(--ease);
+    pointer-events: none;
+  }
+
+  .btn-fill::before {
+    top: 0;
+    left: 0;
+  }
+
+  .btn-fill::after {
+    top: 100%;
+    left: 100%;
+  }
+
+  @media (hover: hover) {
+    .btn-fill:not(:disabled):hover {
+      color: var(--on-flood);
+      border-color: var(--flood);
+    }
+
+    .btn-fill:not(:disabled):hover::before,
+    .btn-fill:not(:disabled):hover::after {
+      transform: translate(-50%, -50%) scale(var(--fill-scale));
+    }
+  }
+
+  .btn-fill:not(:disabled):active {
+    filter: brightness(0.9);
+  }
+
+  .btn-fill:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .btn-primary {
+    --rest-bg: var(--ink);
+    --rest-fg: var(--paper);
+    --edge: var(--ink);
+    --flood: var(--ember-text);
+    --on-flood: var(--paper);
+  }
+
+  /* A text link whose underline draws in from the left on hover and focus. */
+  .link-draw {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 100% 100%;
+    background-size: 0% 1px;
+    transition-property: background-size, color;
+    transition-duration: var(--dur-hover);
+    transition-timing-function: var(--ease);
+  }
+
+  @media (hover: hover) {
+    .link-draw:hover,
+    a:hover > .link-draw {
+      background-position: 0 100%;
+      background-size: 100% 1px;
+    }
+  }
+
+  .link-draw:focus-visible,
+  a:focus-visible > .link-draw {
+    background-size: 100% 1px;
+  }
+}
+
+/* Hero entrance: one sequence on load, about a second, in CSS so nothing waits for scripts. */
+.enter {
+  animation: enter-rise var(--dur-hero) var(--ease) both;
+  animation-delay: calc(var(--enter, 0) * var(--stagger) + 80ms);
+}
+
+.enter-scale {
+  animation: enter-scale var(--dur-hero) var(--ease) both;
+  animation-delay: 160ms;
+}
+
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@keyframes enter-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Headings revealed word by word through a mask. The full text stays for screen readers. */
+.split-word {
+  display: inline-block;
+  overflow: clip;
+  padding-block-end: 0.12em;
+  margin-block-end: -0.12em;
+  vertical-align: top;
+}
+
+.split-word > span {
+  display: inline-block;
+}
+
+.split-hero .split-word > span {
+  animation: word-rise var(--dur-hero) var(--ease) both;
+  animation-delay: calc(var(--w) * 45ms + 60ms);
+}
+
+@keyframes word-rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+html[data-motion="on"] [data-split] .split-word > span {
+  transition: transform var(--dur-hero) var(--ease);
+  transition-delay: calc(var(--w) * 40ms);
+}
+
+html[data-motion="on"] [data-split]:not([data-in]) .split-word > span {
+  transform: translateY(110%);
+}
+
+/* Blocks that fade and rise once as they enter the view, staggered by --i within a group. */
+html[data-motion="on"] [data-reveal] {
+  transition-property: opacity, transform;
+  transition-duration: var(--dur-reveal);
+  transition-timing-function: var(--ease);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+html[data-motion="on"] [data-reveal]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+/* A band of real messages that loops; it pauses on hover, on focus and from its button. */
+.marquee {
+  overflow: clip;
+  mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 110s) linear infinite;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track,
+.marquee[data-paused="true"] .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Linked cards: the screenshot rests tilted and flattens, and zooms inside its frame. */
+.shot-frame {
+  overflow: clip;
+}
+
+.shot-frame img {
+  transition: transform 700ms var(--ease);
+}
+
+.nudge {
+  transition: transform var(--dur-hover) var(--ease);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shot-tilt {
+    perspective: 1400px;
+  }
+
+  .shot-tilt > .shot-frame {
+    transform: rotateX(6deg) rotateZ(-0.8deg);
+    transform-origin: 50% 100%;
+    transition: transform 700ms var(--ease);
+  }
+
+  .card:hover .shot-tilt > .shot-frame,
+  .card:focus-within .shot-tilt > .shot-frame {
+    transform: none;
+  }
+
+  .card:hover .shot-frame img,
+  .card:focus-within .shot-frame img {
+    transform: scale(1.04);
+  }
+
+  .card:hover .nudge,
+  .card:focus-within .nudge {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* The "how it works" scene: parts appear as their step is reached. */
+.scene-part {
+  transition-property: opacity, transform;
+  transition-duration: var(--dur-reveal);
+  transition-timing-function: var(--ease);
+}
+
+.scene-part[data-shown="false"] {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.scene-mark {
+  position: relative;
+}
+
+.scene-mark::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -0.1em;
+  height: 2px;
+  background: var(--ember);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 560ms var(--ease);
+}
+
+.scene-mark[data-shown="true"]::after {
+  transform: scaleX(1);
+}
+
+/* Lenis (MIT, darkroom.engineering): the rules its own stylesheet ships. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .type-in,
-  .stamp-land {
+  .stamp-land,
+  .enter,
+  .enter-scale,
+  .split-hero .split-word > span,
+  .marquee-track {
     animation: none;
   }
 
@@ -234,7 +549,33 @@
     animation: fade-in 120ms linear;
   }
 
-  .source-mark {
-    transition: none;
+  .source-mark,
+  .scene-part,
+  .scene-mark::after,
+  .btn-fill,
+  .btn-fill::before,
+  .btn-fill::after,
+  .shot-frame img {
+    transition-duration: 1ms;
+  }
+
+  .marquee {
+    overflow-x: auto;
+    mask-image: none;
+  }
+
+  .marquee-copy {
+    display: none;
+  }
+}
+
+/* A line that changes in the scene's transcript rises into place. */
+.scene-enter {
+  animation: enter-rise var(--dur-reveal) var(--ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-enter {
+    animation: none;
   }
 }

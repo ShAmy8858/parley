@@ -66,6 +66,7 @@ export function Transcript({
         const element = event.currentTarget;
         pinned.current = element.scrollHeight - element.scrollTop - element.clientHeight < 48;
       }}
+      data-lenis-prevent
       className="min-h-0 flex-1 overflow-y-auto px-5 py-5 md:px-8"
     >
       {health.kind === "waking" && <WakingLine since={health.since} />}
@@ -91,7 +92,7 @@ export function Transcript({
               <li key={starter}>
                 <Button
                   variant="secondary"
-                  className="h-auto min-h-11 py-2 text-left font-normal whitespace-normal"
+                  className="h-auto min-h-11 py-2 text-left font-normal whitespace-normal [--fill-scale:28]"
                   onClick={() => onStarter(starter)}
                 >
                   {starter}

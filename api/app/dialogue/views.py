@@ -131,7 +131,8 @@ def _value(lead: Lead, field: Field) -> str | int | None:
     return value
 
 
-def _display(field: Field, value: str | int | None) -> str | None:
+def display_value(field: Field, value: str | int | None) -> str | None:
+    """A field value as the record shows it: "PKR 45,000", "0300 1234567", "within 1 month"."""
     if value is None:
         return None
     if field is Field.MONTHLY_BILL and isinstance(value, int):
@@ -175,7 +176,7 @@ def build_lead_view(
                 name=field.value,
                 label=LABELS[field],
                 value=value,
-                display=_display(field, value),
+                display=display_value(field, value),
                 source=SourceView.model_validate(source) if source and value is not None else None,
             )
         )

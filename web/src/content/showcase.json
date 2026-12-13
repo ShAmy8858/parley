@@ -1,0 +1,450 @@
+{
+  "marquee": [
+    {
+      "text": "bijli ka bill 45 hazar ata hai",
+      "spans": [
+        {
+          "field": "monthly_bill_pkr",
+          "quote": "45 hazar",
+          "start": 14,
+          "end": 22,
+          "display": "PKR 45,000"
+        }
+      ]
+    },
+    {
+      "text": "bill derh lakh tak chala jata hai",
+      "spans": [
+        {
+          "field": "monthly_bill_pkr",
+          "quote": "derh lakh",
+          "start": 5,
+          "end": 14,
+          "display": "PKR 150,000"
+        }
+      ]
+    },
+    {
+      "text": "makan apna hai, 10 marla",
+      "spans": [
+        {
+          "field": "property_type",
+          "quote": "makan",
+          "start": 0,
+          "end": 5,
+          "display": "house"
+        },
+        {
+          "field": "roof_ownership",
+          "quote": "apna",
+          "start": 6,
+          "end": 10,
+          "display": "own"
+        }
+      ]
+    },
+    {
+      "text": "main Isloo se hoon",
+      "spans": [
+        {
+          "field": "city",
+          "quote": "Isloo",
+          "start": 5,
+          "end": 10,
+          "display": "Islamabad"
+        }
+      ]
+    },
+    {
+      "text": "factory hai hamari Taxila mein",
+      "spans": [
+        {
+          "field": "property_type",
+          "quote": "factory",
+          "start": 0,
+          "end": 7,
+          "display": "factory"
+        },
+        {
+          "field": "city",
+          "quote": "Taxila",
+          "start": 19,
+          "end": 25,
+          "display": "Taxila"
+        }
+      ]
+    },
+    {
+      "text": "is mahine ka bill 22 hazar aya hai",
+      "spans": [
+        {
+          "field": "monthly_bill_pkr",
+          "quote": "22 hazar",
+          "start": 18,
+          "end": 26,
+          "display": "PKR 22,000"
+        }
+      ]
+    },
+    {
+      "text": "foran lagwana hai",
+      "spans": [
+        {
+          "field": "timeline",
+          "quote": "foran",
+          "start": 0,
+          "end": 5,
+          "display": "within 1 month"
+        }
+      ]
+    },
+    {
+      "text": "My bill is around 28k and the roof is mine",
+      "spans": [
+        {
+          "field": "monthly_bill_pkr",
+          "quote": "28k",
+          "start": 18,
+          "end": 21,
+          "display": "PKR 28,000"
+        },
+        {
+          "field": "roof_ownership",
+          "quote": "mine",
+          "start": 38,
+          "end": 42,
+          "display": "own"
+        }
+      ]
+    },
+    {
+      "text": "Pindi",
+      "spans": [
+        {
+          "field": "city",
+          "quote": "Pindi",
+          "start": 0,
+          "end": 5,
+          "display": "Rawalpindi"
+        }
+      ]
+    },
+    {
+      "text": "main Usman bol raha hoon",
+      "spans": [
+        {
+          "field": "name",
+          "quote": "Usman",
+          "start": 5,
+          "end": 10,
+          "display": "Usman"
+        }
+      ]
+    },
+    {
+      "text": "sawa lakh ke qareeb",
+      "spans": [
+        {
+          "field": "monthly_bill_pkr",
+          "quote": "sawa lakh",
+          "start": 0,
+          "end": 9,
+          "display": "PKR 125,000"
+        }
+      ]
+    },
+    {
+      "text": "03111234567 pe whatsapp kar dein",
+      "spans": [
+        {
+          "field": "phone",
+          "quote": "03111234567",
+          "start": 0,
+          "end": 11,
+          "display": "0311 1234567"
+        }
+      ]
+    },
+    {
+      "text": "hum kiraye par rehte hain",
+      "spans": [
+        {
+          "field": "roof_ownership",
+          "quote": "kiraye par",
+          "start": 4,
+          "end": 14,
+          "display": "rented"
+        }
+      ]
+    }
+  ],
+  "hero": [
+    [
+      {
+        "text": "bijli ka bill 45 hazar ata hai, solar lagwana hai",
+        "spans": [
+          {
+            "field": "monthly_bill_pkr",
+            "quote": "45 hazar",
+            "start": 14,
+            "end": 22,
+            "display": "PKR 45,000"
+          }
+        ]
+      },
+      {
+        "text": "apni chhat hai",
+        "spans": [
+          {
+            "field": "roof_ownership",
+            "quote": "apni",
+            "start": 0,
+            "end": 4,
+            "display": "own"
+          }
+        ]
+      },
+      {
+        "text": "ghar ke liye",
+        "spans": [
+          {
+            "field": "property_type",
+            "quote": "ghar",
+            "start": 0,
+            "end": 4,
+            "display": "house"
+          }
+        ]
+      },
+      {
+        "text": "Islamabad",
+        "spans": [
+          {
+            "field": "city",
+            "quote": "Islamabad",
+            "start": 0,
+            "end": 9,
+            "display": "Islamabad"
+          }
+        ]
+      },
+      {
+        "text": "is mahine",
+        "spans": [
+          {
+            "field": "timeline",
+            "quote": "is mahine",
+            "start": 0,
+            "end": 9,
+            "display": "within 1 month"
+          }
+        ]
+      },
+      {
+        "text": "mera naam Ayesha Khan hai",
+        "spans": [
+          {
+            "field": "name",
+            "quote": "Ayesha Khan",
+            "start": 10,
+            "end": 21,
+            "display": "Ayesha Khan"
+          }
+        ]
+      },
+      {
+        "text": "0300 1234567",
+        "spans": [
+          {
+            "field": "phone",
+            "quote": "0300 1234567",
+            "start": 0,
+            "end": 12,
+            "display": "0300 1234567"
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "text": "dukaan kiraye ki hai Gujar Khan mein, bill 60k",
+        "spans": [
+          {
+            "field": "property_type",
+            "quote": "dukaan",
+            "start": 0,
+            "end": 6,
+            "display": "shop"
+          },
+          {
+            "field": "roof_ownership",
+            "quote": "kiraye",
+            "start": 7,
+            "end": 13,
+            "display": "rented"
+          },
+          {
+            "field": "city",
+            "quote": "Gujar Khan",
+            "start": 21,
+            "end": 31,
+            "display": "Gujar Khan"
+          },
+          {
+            "field": "monthly_bill_pkr",
+            "quote": "60k",
+            "start": 43,
+            "end": 46,
+            "display": "PKR 60,000"
+          }
+        ]
+      },
+      {
+        "text": "do teen mahine tak",
+        "spans": [
+          {
+            "field": "timeline",
+            "quote": "do teen mahine",
+            "start": 0,
+            "end": 14,
+            "display": "1 to 3 months"
+          }
+        ]
+      },
+      {
+        "text": "main Usman bol raha hoon",
+        "spans": [
+          {
+            "field": "name",
+            "quote": "Usman",
+            "start": 5,
+            "end": 10,
+            "display": "Usman"
+          }
+        ]
+      },
+      {
+        "text": "mera number 0321 7654321 hai",
+        "spans": [
+          {
+            "field": "phone",
+            "quote": "0321 7654321",
+            "start": 12,
+            "end": 24,
+            "display": "0321 7654321"
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "text": "Rawalpindi mein apna ghar hai, bill 30 hazar",
+        "spans": [
+          {
+            "field": "city",
+            "quote": "Rawalpindi",
+            "start": 0,
+            "end": 10,
+            "display": "Rawalpindi"
+          },
+          {
+            "field": "roof_ownership",
+            "quote": "apna",
+            "start": 16,
+            "end": 20,
+            "display": "own"
+          },
+          {
+            "field": "property_type",
+            "quote": "ghar",
+            "start": 21,
+            "end": 25,
+            "display": "house"
+          },
+          {
+            "field": "monthly_bill_pkr",
+            "quote": "30 hazar",
+            "start": 36,
+            "end": 44,
+            "display": "PKR 30,000"
+          }
+        ]
+      },
+      {
+        "text": "chhe mahine mein",
+        "spans": [
+          {
+            "field": "timeline",
+            "quote": "chhe mahine",
+            "start": 0,
+            "end": 11,
+            "display": "3 to 6 months"
+          }
+        ]
+      },
+      {
+        "text": "Bilal",
+        "spans": [
+          {
+            "field": "name",
+            "quote": "Bilal",
+            "start": 0,
+            "end": 5,
+            "display": "Bilal"
+          }
+        ]
+      },
+      {
+        "text": "03111234567 pe whatsapp kar dein",
+        "spans": [
+          {
+            "field": "phone",
+            "quote": "03111234567",
+            "start": 0,
+            "end": 11,
+            "display": "0311 1234567"
+          }
+        ]
+      }
+    ]
+  ],
+  "demo": {
+    "estimate": {
+      "system_kw": 7,
+      "cost_pkr": 980000,
+      "monthly_saving_pkr": 36000,
+      "payback_years": 2.3
+    },
+    "score": {
+      "score": 100,
+      "tier": "hot",
+      "lines": [
+        {
+          "rule": "Bill PKR 40,000 or more",
+          "points": 35,
+          "max_points": 35
+        },
+        {
+          "rule": "Owns the roof",
+          "points": 20,
+          "max_points": 20
+        },
+        {
+          "rule": "Wants it within a month",
+          "points": 25,
+          "max_points": 25
+        },
+        {
+          "rule": "In the service area",
+          "points": 10,
+          "max_points": 10
+        },
+        {
+          "rule": "Gave a phone number",
+          "points": 10,
+          "max_points": 10
+        }
+      ]
+    }
+  }
+}

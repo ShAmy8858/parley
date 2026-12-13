@@ -14,6 +14,22 @@ export const DEMO_SCRIPT = [
   "haan",
 ] as const;
 
+/**
+ * Wait until no finite CSS animation or transition is running, so a check sees the page at
+ * rest rather than a reveal half-faded in. The marquee loops forever and is left out.
+ */
+export async function settled(page: Page): Promise<void> {
+  // Scroll-driven reveals start a frame after the scroll that triggers them.
+  await page.waitForTimeout(150);
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) => animation.playState !== "running" || animation.effect?.getComputedTiming().endTime === Infinity,
+      ),
+  );
+}
+
 /** Send a message and wait until its reply has streamed to the end. */
 export async function say(page: Page, text: string): Promise<void> {
   const reply = page.waitForResponse(

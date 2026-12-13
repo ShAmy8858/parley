@@ -52,7 +52,7 @@ export function RecordBody({
   const fields = lead?.fields ?? EMPTY_FIELDS;
   const outside = lead?.service_area && lead.service_area.in_area !== true ? lead.service_area : null;
   return (
-    <div className="min-h-0 overflow-y-auto px-5 pt-4 pb-8 md:px-8">
+    <div data-lenis-prevent className="min-h-0 overflow-y-auto px-5 pt-4 pb-8 md:px-8">
       {(!lead || lead.captured === 0) && (
         <p className="mb-3 max-w-prose text-sm text-ink-2">
           Fields appear here as the visitor mentions them, each with the message it came from.

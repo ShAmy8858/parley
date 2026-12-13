@@ -1,18 +1,21 @@
+import { SplitHeading } from "@/components/motion/split-heading";
 import agent from "@/content/agent.json";
-import evalResults from "@/content/eval-results.json";
 import rules from "@/content/scoring-rules.json";
+import { Scene, type SceneStep } from "@/features/how-it-works/scene";
 import { formatPkr } from "@/lib/format";
 
 const { estimate } = agent;
 
-type EvalRun = { passed: number; cases: number; model?: string | null; run_on: string };
-
-function evalRun(key: string): EvalRun | null {
-  const run = (evalResults as Record<string, unknown>)[key];
-  return run && typeof run === "object" ? (run as EvalRun) : null;
-}
-
-const STEPS = [
+const STEPS: SceneStep[] = [
+  {
+    title: "A visitor writes the way they talk",
+    body: (
+      <>
+        A bill in hazar or lakh, a city called Pindi or Isloo, a number with or without dashes, English and Roman
+        Urdu in one message. The agent answers straight away and asks for one thing at a time.
+      </>
+    ),
+  },
   {
     title: "Reading the message",
     body: (
@@ -48,6 +51,16 @@ const STEPS = [
     ),
   },
   {
+    title: "The score",
+    body: (
+      <>
+        Written rules add up the points, so the same lead always gets the same score and the owner can read and
+        change every rule. Hot from {rules.tiers.hot_from}, warm from {rules.tiers.warm_from}, cold below that.{" "}
+        {rules.caps.join(". ")}.
+      </>
+    ),
+  },
+  {
     title: "Writing to the CRM",
     body: (
       <>
@@ -58,126 +71,29 @@ const STEPS = [
       </>
     ),
   },
-  {
-    title: "Telegram too",
-    body: (
-      <>
-        The same engine answers on Telegram, with Telegram&apos;s own share-my-number button for the phone
-        question.
-      </>
-    ),
-  },
 ];
 
 export function HowItWorks() {
-  const rulesRun = evalRun("rules");
-  const firstRun = evalRun("rules_first_run");
-  const modelRun = evalRun("model");
   return (
-    <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-4 px-5 py-14 md:px-8 md:py-20">
-      <div className="mx-auto max-w-6xl">
-        <h2 id="how-title" className="text-h2">
-          How it works
-        </h2>
-        <p className="mt-3 max-w-2xl text-lg text-ink-2">
-          The language model does two jobs: it reads what the visitor wrote and it phrases the reply. Everything a
-          salesperson relies on, from the questions to the score to the CRM write, is ordinary code with tests.
+    <section
+      id="how-it-works"
+      aria-labelledby="how-title"
+      className="scroll-mt-4 border-b border-rule px-5 py-16 md:px-8 md:py-24"
+    >
+      <div>
+        <div className="max-w-3xl">
+          <SplitHeading id="how-title" text="One message, from the chat to the CRM" className="text-display" />
+          <p data-reveal className="mt-4 text-lg text-ink-2">
+            The language model does two jobs: it reads what the visitor wrote and it phrases the reply. Everything a
+            salesperson relies on, from the questions to the score to the CRM write, is ordinary code with tests.
+          </p>
+        </div>
+        <Scene steps={STEPS} />
+        <p data-reveal className="mt-10 max-w-3xl border-t border-rule pt-6 text-ink-2 lg:mt-0">
+          The same engine answers on Telegram, with Telegram&apos;s own share-my-number button for the phone
+          question.
         </p>
-
-        <div className="mt-10 grid gap-x-12 md:grid-cols-2">
-          {STEPS.map((step) => (
-            <div key={step.title} className="border-t border-rule py-5">
-              <h3 className="text-h3">{step.title}</h3>
-              <p className="mt-2 max-w-prose text-ink-2">{step.body}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <div>
-            <h3 className="text-h3">How a lead is scored</h3>
-            <p className="mt-2 max-w-prose text-ink-2">
-              The same lead always gets the same score, and the owner can read and change every rule. Hot from{" "}
-              {rules.tiers.hot_from}, warm from {rules.tiers.warm_from}, cold below that.
-            </p>
-            <table className="mt-4 w-full text-sm">
-              <caption className="sr-only">Scoring rules and their points</caption>
-              <thead>
-                <tr className="border-b border-ink text-left">
-                  <th scope="col" className="py-2 pr-4 font-medium">
-                    Rule
-                  </th>
-                  <th scope="col" className="py-2 text-right font-medium">
-                    Points
-                  </th>
-                </tr>
-              </thead>
-              {rules.groups.map((group) => (
-                <tbody key={group.name}>
-                  <tr>
-                    <th scope="rowgroup" colSpan={2} className="pt-4 pb-1 text-left font-medium text-ink">
-                      {group.name}
-                    </th>
-                  </tr>
-                  {group.rules.map((rule) => (
-                    <tr key={rule.rule} className="border-t border-rule">
-                      <td className="py-1.5 pr-4 text-ink-2">{rule.rule}</td>
-                      <td className="tabular py-1.5 text-right font-mono text-mono text-ink">{rule.points}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              ))}
-            </table>
-            <ul className="mt-4 text-sm text-ink-2">
-              {rules.caps.map((cap) => (
-                <li key={cap}>{cap}.</li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-h3">Roman Urdu test set</h3>
-            <p className="mt-2 text-ink-2">
-              Forty messages written the way visitors in Pakistan type, from &ldquo;derh lakh&rdquo; to
-              &ldquo;main Usman bol raha hoon&rdquo;. They were written by the developer, not collected from real
-              users. A message passes only when every expected field comes out with the right value and nothing
-              extra does.
-            </p>
-            <dl className="mt-5 divide-y divide-rule border-y border-rule">
-              {rulesRun && (
-                <Result
-                  label="Rule-based reader"
-                  value={`${rulesRun.passed} of ${rulesRun.cases}`}
-                  note={
-                    firstRun
-                      ? `${firstRun.passed} of ${firstRun.cases} on its first run. Its rules were then extended for what the set found, so the set now guards against regressions.`
-                      : undefined
-                  }
-                />
-              )}
-              <Result
-                label="Model with rules"
-                value={modelRun ? `${modelRun.passed} of ${modelRun.cases}` : "Not measured yet"}
-                note={
-                  modelRun
-                    ? `${modelRun.model ?? "Model"}, run on ${modelRun.run_on}.`
-                    : "Needs a Groq or Gemini key. The README says how to run it."
-                }
-              />
-            </dl>
-          </div>
-        </div>
       </div>
     </section>
-  );
-}
-
-function Result({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 py-3">
-      <dt className="text-ink">{label}</dt>
-      <dd className="tabular font-mono text-ink">{value}</dd>
-      {note && <dd className="col-span-2 mt-1 text-sm text-ink-2">{note}</dd>}
-    </div>
   );
 }

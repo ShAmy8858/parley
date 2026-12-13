@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { SiteHeader } from "@/components/layout/site-header";
+import { CountUp } from "@/components/motion/count-up";
 import { TableScroller } from "@/components/ui/table-scroller";
 import { drainQueue, setCrmFault } from "@/features/admin/actions";
 import { adminApi } from "@/features/admin/api";
@@ -50,9 +51,9 @@ export default async function AdminPage({ searchParams }: PageProps) {
 
   return (
     <>
-      <SiteHeader showSectionLink={false} />
+      <SiteHeader sections="none" />
       <main id="main" className="px-5 py-8 md:px-8 md:py-10">
-        <div className="mx-auto max-w-7xl">
+        <div>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="text-h2">Owner view</h1>
@@ -181,7 +182,9 @@ function Figure({ label, value }: { label: string; value: number }) {
   return (
     <div>
       <dt className="text-sm text-ink-2">{label}</dt>
-      <dd className="tabular mt-1 font-mono text-h2 text-ink">{value}</dd>
+      <dd className="mt-1 font-mono text-h2 text-ink">
+        <CountUp value={value} />
+      </dd>
     </div>
   );
 }
