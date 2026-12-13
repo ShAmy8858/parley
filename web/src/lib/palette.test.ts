@@ -3,9 +3,9 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { CHART_COLORS } from "@/features/admin/chart-theme";
+import { PALETTE } from "@/lib/palette";
 
-/** OKLCH to sRGB hex (Björn Ottosson's matrices), to compare the chart's copies with the tokens. */
+/** OKLCH to sRGB hex (Björn Ottosson's matrices), to compare the hex copies with the tokens. */
 function oklchToHex(lightness: number, chroma: number, hue: number): string {
   const a = chroma * Math.cos((hue * Math.PI) / 180);
   const b = chroma * Math.sin((hue * Math.PI) / 180);
@@ -38,17 +38,17 @@ function tokens(block: string): Map<string, string> {
   return found;
 }
 
-const css = readFileSync(fileURLToPath(new URL("../../styles/globals.css", import.meta.url)), "utf8");
+const css = readFileSync(fileURLToPath(new URL("../styles/globals.css", import.meta.url)), "utf8");
 const darkStart = css.indexOf("@media (prefers-color-scheme: dark)");
 const light = tokens(css.slice(0, darkStart));
 const dark = tokens(css.slice(darkStart, css.indexOf("@theme")));
 
-describe("chart colours", () => {
+describe("palette", () => {
   it.each([
     ["light", light],
     ["dark", dark],
   ] as const)("match the %s tokens", (scheme, fromCss) => {
-    for (const [name, hex] of Object.entries(CHART_COLORS[scheme])) {
+    for (const [name, hex] of Object.entries(PALETTE[scheme])) {
       expect(fromCss.get(name), `--${name}`).toBe(hex);
     }
   });

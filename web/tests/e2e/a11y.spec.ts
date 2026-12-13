@@ -1,11 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { E2E_ADMIN, say } from "./helpers";
+import { E2E_ADMIN, say, settled } from "./helpers";
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function expectNoViolations(page: Page) {
+  await settled(page);
   const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   expect(results.violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([]);
 }
@@ -24,6 +25,13 @@ for (const colorScheme of ["light", "dark"] as const) {
         await expect(page.getByRole("dialog", { name: "Lead record" })).toBeVisible();
         await expectNoViolations(page);
       }
+    });
+
+    test("every section of the home page", async ({ page }) => {
+      // With reduced motion nothing waits to be revealed, so the check sees every section.
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/");
+      await expectNoViolations(page);
     });
 
     test("the privacy page", async ({ page }) => {

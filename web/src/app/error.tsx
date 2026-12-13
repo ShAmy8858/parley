@@ -11,7 +11,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
 
   return (
     <main id="main" className="px-5 py-14 md:px-8 md:py-20">
-      <div className="mx-auto max-w-2xl">
+      <div className="max-w-2xl">
         <h1 className="text-display">This page did not load</h1>
         <p className="mt-6 text-lg text-ink-2">
           Something failed while building it. Try again, and if it keeps happening, come back in a few minutes.

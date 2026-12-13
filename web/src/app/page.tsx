@@ -2,10 +2,15 @@ import { headers } from "next/headers";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { MotionRoot } from "@/components/motion/motion-root";
 import { publicEnv } from "@/config/env";
 import { SITE } from "@/config/site";
 import { Console } from "@/features/console/components/console";
 import { HowItWorks } from "@/features/how-it-works/how-it-works";
+import { RulesSection } from "@/features/how-it-works/rules-section";
+import { Audiences } from "@/features/landing/audiences";
+import { Hero } from "@/features/landing/hero";
+import { Phrasings } from "@/features/landing/phrasings";
 
 const JSON_LD = {
   "@context": "https://schema.org",
@@ -24,12 +29,17 @@ export default async function HomePage() {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <>
-      <SiteHeader />
+      <SiteHeader sections="home" />
       <main id="main">
+        <Hero />
+        <Phrasings />
         <Console apiUrl={publicEnv.apiUrl} />
         <HowItWorks />
+        <Audiences />
+        <RulesSection />
       </main>
       <SiteFooter />
+      <MotionRoot smooth />
       <script
         type="application/ld+json"
         nonce={nonce}

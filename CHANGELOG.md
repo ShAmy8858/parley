@@ -11,11 +11,20 @@ All notable changes to Parley. The format follows [Keep a Changelog](https://kee
 
 ### Added
 
+- A home page around the demo, following the PRD's design and the design skill's section 8. The first screen says what Parley does, beside a canvas drawing of real test-set messages turning into a lead record, their source words underlined in Ember. Below it: a band of test-set messages with the words Parley quotes and the field each fills, the console, a "How it works" scene that pins a record beside six steps, screenshots of the record and the owner view, and the scoring rules with the test-set result.
+- Motion on the home page: smooth scrolling (Lenis), a hero entrance, fill buttons, heading and block reveals, count-ups of real figures, a pausable marquee and tilted product shots. The console keeps exactly the PRD's motion, the owner view gets only functional motion, and reduced motion turns all of it off (decision 18). The pinned scene uses CSS sticky rather than GSAP, whose licence is not open source (decision 25).
+- `app.cli export-content` also writes `showcase.json`: the drawing's and the band's messages with the spans the rule-based reader finds in them, so the page shows what the reader really does.
+- Accessibility checks of every home-page section in both themes, and end-to-end tests for the pause controls, reduced motion and the pinned scene.
 - Live at https://parley-ebon-mu.vercel.app, with the API at https://parley-uza6.vercel.app, both on Vercel's free plan.
 - The API runs on Vercel Functions, so the whole project deploys without a payment method. `pyproject.toml` names the entrypoint and a build step that applies the migrations on production deploys, and `vercel.json` places the function in Singapore. Serverless mode, switched on by Vercel's `VERCEL=1`, skips the background worker: the chat turn that queues CRM writes finishes them after its reply, and Telegram updates are answered before the webhook returns.
 
 ### Changed
 
+- The console is the home page's "Try it" section and still fills the screen; its title is now an h2 under the page's h1.
+- On a phone, a record field's source link closes the sheet, shows the message with the whole console on screen and moves focus to it, instead of returning focus to the record button.
+- Every page shares one content edge with the header and the console, including the privacy, error and owner pages.
+- The owner view's chart uses ECharts themes built from the shared palette, and its bars grow once on load.
+- The README screenshots were retaken.
 - The eval publishes a model score only when the model answered every case itself, and its result names any case the rules answered instead. The model with the rules scores 40 of 40.
 - The runbook deploys the API to Vercel (Render asks for a payment method first; it stays documented) and uses a HubSpot service key, which replaced private apps.
 - The privacy page names Vercel as the host of the site and the API.

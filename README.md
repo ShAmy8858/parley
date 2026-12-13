@@ -8,7 +8,7 @@ Parley is a lead-qualifying agent for a service business: it talks to a visitor 
 
 **[parley-ebon-mu.vercel.app](https://parley-ebon-mu.vercel.app)**
 
-Click the first suggested message, then answer the agent's questions with made-up details: the record fills in beside the chat, the lead is scored, and the contact, deal and transcript are written to HubSpot. Both the site and the API ([health check](https://parley-uza6.vercel.app/healthz)) run on Vercel's free plan, so after a quiet spell the first answer takes a few seconds longer. The owner view at `/admin` is password-protected. A recording of a lead arriving in HubSpot will follow.
+Press "Talk to Roshni Solar", pick the first suggested message, then answer the agent's questions with made-up details: the record fills in beside the chat, the lead is scored, and the contact, deal and transcript are written to HubSpot. Both the site and the API ([health check](https://parley-uza6.vercel.app/healthz)) run on Vercel's free plan, so after a quiet spell the first answer takes a few seconds longer. The owner view at `/admin` is password-protected. A recording of a lead arriving in HubSpot will follow.
 
 ## Features
 
@@ -23,7 +23,7 @@ Click the first suggested message, then answer the agent's questions with made-u
 
 <img src="docs/media/phone-record.png" alt="On a phone the record is a sheet that slides up over the conversation, with the Written to CRM stamp under its title" width="300">
 
-![The owner view: five demo conversations by day and tier, one CRM write retrying during a simulated outage with its error, the hand-offs to sales and the recent leads](docs/media/owner-view.png)
+![The owner view: eleven demo conversations by day and tier, one CRM write retrying during a simulated outage with its error, the hand-offs to sales and the recent leads](docs/media/owner-view.png)
 
 ## Architecture and stack
 
